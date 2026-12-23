@@ -115,8 +115,14 @@ function AuthPage() {
     try {
       const { error } = await signIn(email, password);
       if (error) {
-        toast.error(error.message);
-        setLoginMessage("Email or password is incorrect.");
+  const status = (error as { status?: number }).status;
+  const isNetworkFailure =
+  error.name === "AuthRetryableFetchError" || status === 0 || /fetch/i.test(error.message);
+  const message = isNetworkFailure
+  ? "Moonirat couldn't reach the sign-in service. Check your connection and try again."
+  : "Email or password is incorrect.";
+  toast.error(message);
+  setLoginMessage(message);
       } else {
         toast.success("Welcome back!");
         navigate({ to: "/" });
